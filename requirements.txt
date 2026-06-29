@@ -1,0 +1,33 @@
+# M_prior reference implementation
+# Pinned versions used for the paper's published results.
+
+# Core scientific stack
+numpy==1.26.2
+pandas==2.1.4
+scipy==1.11.4
+scikit-learn==1.3.2
+
+# Gradient boosting
+xgboost==2.0.3
+
+# Explainability
+shap==0.43.0
+
+# Text embedding
+sentence-transformers==2.2.2
+transformers==4.35.2
+torch==2.1.1
+
+# Statistical modelling (logistic regression, trend tests)
+statsmodels==0.14.1
+
+# Causal inference utilities (IPTW / PSM)
+lifelines==0.27.8
+
+# Configuration and logging
+PyYAML==6.0.1
+tqdm==4.66.1
+
+# Plotting
+matplotlib==3.8.2
+seaborn==0.13.0

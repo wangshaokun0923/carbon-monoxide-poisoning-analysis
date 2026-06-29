@@ -1,0 +1,137 @@
+# M_prior default configuration for the public release.
+# Replace placeholder file names with the de-identified CSVs you actually have.
+
+random_state: 2025
+n_splits: 5
+
+project:
+  name: m_prior
+  description: >
+    Cross-hospital DNS risk prediction with adaptive multi-source fusion.
+  random_seed: 2025
+  strategy_search_seed: 2026
+
+data:
+  base_dir: ./data
+  intersection_dir: ./data
+  embeddings_dir: ./data/embeddings
+
+text_encoder:
+  model_cache_dir: ./model_cache
+
+hospitals:
+  A:
+    full_data: hospital_A_full.csv
+    intersection_data: hospital_A_shared.csv
+  B:
+    full_data: hospital_B_full.csv
+    intersection_data: hospital_B_shared.csv
+  C:
+    full_data: hospital_C_full.csv
+    intersection_data: hospital_C_shared.csv
+
+features:
+  label_col: label
+  text_col: admission_text
+  common_features:
+    - COHb
+    - Glu
+    - HCO3-
+    - HDL
+    - LDL
+    - Lac
+    - pH
+    - body_weight_kg
+    - onset_to_admission_h
+    - age
+    - sex
+    - total_cholesterol
+    - triglycerides
+  exclude_cols:
+    - label
+    - admission_text
+    - chief_complaint
+    - past_history
+    - exposure_cause
+
+text_encoders:
+  bge_base:
+    model_name: BAAI/bge-base-zh-v1.5
+    dim: 768
+    type: transformer
+
+models:
+  local_model: xgboost   # options: xgboost | svm
+  teacher_model: xgboost # options: xgboost | svm
+  xgboost:
+    n_estimators: 100
+    max_depth: 3
+    learning_rate: 0.1
+    subsample: 0.8
+    use_label_encoder: false
+    eval_metric: logloss
+  svm:
+    C: 1.0
+    kernel: rbf
+    gamma: scale
+
+adaptive:
+  pca:
+    variance_threshold: 0.934
+    min_dim: 16
+    max_dim: 128
+  lambda:
+    method: mmd
+    min_value: 0.0
+    max_value: 0.5
+    shift_coefficient: 1.0
+  domain_adaptation:
+    shift_thresholds:
+      low: 0.3
+      high: 0.6
+    methods:
+      - none
+      - instance_weight
+
+release_prediction:
+  default_encoder: bge_base
+  pca_dim: 64
+  lambda_grid: [0.0, 0.1, 0.2, 0.3, 0.5]  # grid-searched within each CV fold
+  domain_adaptations: [none, instance_weight]
+  calibrations: [none, platt, isotonic]
+
+batch_test:
+  random_seeds: [2025, 2026]
+  encoders: [bge_base]
+  pca_dims: [64]
+  lambdas: [0.0, 0.1, 0.2, 0.3, 0.5]
+  domain_adaptations: [none, instance_weight]
+  calibrations: [none, platt, isotonic]
+
+evaluation:
+  cv_folds: 5
+  bootstrap_resamples: 1000
+  metrics:
+    - auc
+    - auprc
+    - accuracy
+    - sensitivity
+    - specificity
+    - f1
+    - mcc
+    - brier
+  calibration:
+    n_bins: 10
+    strategy: quantile
+
+visualization:
+  dpi: 300
+  figsize: [10, 7]
+  font_family: Arial
+  font_size: 20
+
+output:
+  root: ./output
+  save_predictions: true
+  save_plot_data: true
+  formats: [png, pdf]
